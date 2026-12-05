@@ -55,4 +55,5 @@ Supabase:
 ## 저장소와 배포
 
 - 원격은 GitHub의 **공개** 저장소이고 `main`에 푸시한다. `방명록.txt`와 `.claude/`는 커밋하지 않는다.
-- 아직 배포하지 않았고 배포 서비스는 정해지지 않았다 (PRD 10장). 휴대폰에서 쓰려면 배포 주소가 필요하다.
+- 배포: Vercel 프로젝트 `vibecoding261205guestbook` (팀 `soobini`), 공개 주소 <https://vibecoding261205guestbook.vercel.app>. 팀 이름이 붙은 다른 배포 주소들은 Vercel 로그인을 요구하므로 수강생에게 주지 않는다.
+- GitHub와 연결되어 **`main`에 푸시하면 바로 운영 사이트가 바뀐다.** 빌드 설정이 없어 커밋한 파일은 문서까지 모두 웹에서 열린다.
