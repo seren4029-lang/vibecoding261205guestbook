@@ -24,7 +24,7 @@ python3 -m http.server 8000
 HTML·CSS·JS를 모두 담은 `index.html` 하나가 CDN의 `supabase-js`로 Supabase에 직접 접속한다. 자체 서버가 없고 공개 키는 누구나 볼 수 있으므로, **권한과 입력 검증은 DB에서 강제**해야 한다. 화면의 JS 검사는 우회할 수 있다.
 
 - Supabase 프로젝트: `Day4 project` (ref `ejdobpvwgqkbgtvnwdgc`). 테이블과 권한 설정은 Supabase 커넥터(MCP)로 한다.
-- 테이블 `public.guestbook`: `id`, `name`, `message`, `created_at`. 2026-12-05 기준으로 아직 만들지 않았으니 작업 전에 현재 상태를 조회한다.
+- 테이블 `public.guestbook`: `id`, `name`, `message`, `created_at`. 마이그레이션 `create_guestbook`으로 만들었고 SQL 파일은 저장소에 없으니, 스키마와 권한은 커넥터로 조회한다.
 
 ## 지켜야 할 규칙
 

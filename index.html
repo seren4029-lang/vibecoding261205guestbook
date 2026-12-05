@@ -30,16 +30,137 @@
     <section aria-labelledby="list-title">
       <h2 id="list-title">남긴 글</h2>
       <!-- 빈 목록, 불러오기 실패 안내 자리 -->
-      <p id="list-status">아직 남긴 글이 없어요.</p>
+      <p id="list-status">불러오는 중이에요…</p>
       <ul id="entry-list"></ul>
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // 저장 기능은 2단계에서 만든다. 지금은 버튼을 눌러도 페이지가 새로고침되지 않게만 한다.
-    document.getElementById('guestbook-form').addEventListener('submit', (event) => {
+    // 공개 키(publishable)만 쓴다. 읽기·쓰기 권한은 DB의 GRANT와 RLS 정책이 정한다.
+    const SUPABASE_URL = 'https://ejdobpvwgqkbgtvnwdgc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_SighYCUorI-pmXKEwuxzcQ_46S96clf';
+    const COLUMNS = 'id, name, message, created_at';
+
+    const form = document.getElementById('guestbook-form');
+    const nameInput = document.getElementById('name');
+    const messageInput = document.getElementById('message');
+    const submitButton = document.getElementById('submit');
+    const notice = document.getElementById('notice');
+    const listStatus = document.getElementById('list-status');
+    const entryList = document.getElementById('entry-list');
+
+    // 불러온 글과 방금 남긴 글을 id로 합친다. 불러오는 중에 남긴 글도 사라지지 않는다.
+    const entries = new Map();
+    let loadState = 'loading'; // 'loading' | 'done' | 'failed'
+    let saving = false;
+    let db = null;
+
+    function createEntryElement(entry) {
+      const item = document.createElement('li');
+
+      const name = document.createElement('strong');
+      name.textContent = entry.name;
+
+      const message = document.createElement('p');
+      message.textContent = entry.message;
+
+      const time = document.createElement('time');
+      time.dateTime = entry.created_at;
+      time.textContent = new Date(entry.created_at).toLocaleString('ko-KR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+
+      item.append(name, message, time);
+      return item;
+    }
+
+    function render() {
+      const newestFirst = [...entries.values()].sort((a, b) => b.id - a.id);
+      entryList.replaceChildren(...newestFirst.map(createEntryElement));
+
+      if (loadState === 'loading') {
+        listStatus.textContent = '불러오는 중이에요…';
+      } else if (loadState === 'failed') {
+        listStatus.textContent = '글을 불러오지 못했어요. 새로고침해 주세요.';
+      } else {
+        listStatus.textContent = entries.size === 0 ? '아직 남긴 글이 없어요.' : '';
+      }
+    }
+
+    async function loadEntries() {
+      try {
+        const { data, error } = await db
+          .from('guestbook')
+          .select(COLUMNS)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false });
+        if (error) throw error;
+        data.forEach((entry) => entries.set(entry.id, entry));
+        loadState = 'done';
+      } catch (error) {
+        console.error(error);
+        loadState = 'failed';
+      }
+      render();
+    }
+
+    function setSaving(value) {
+      saving = value;
+      submitButton.disabled = value;
+      submitButton.textContent = value ? '남기는 중…' : '남기기';
+      nameInput.readOnly = value;
+      messageInput.readOnly = value;
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (saving || !db) return;
+
+      const name = nameInput.value;
+      const message = messageInput.value;
+
+      if (!name.trim()) {
+        notice.textContent = '이름을 써 주세요.';
+        nameInput.focus();
+        return;
+      }
+      if (!message.trim()) {
+        notice.textContent = '한마디를 써 주세요.';
+        messageInput.focus();
+        return;
+      }
+
+      notice.textContent = '';
+      setSaving(true);
+      try {
+        const { data, error } = await db
+          .from('guestbook')
+          .insert({ name, message })
+          .select(COLUMNS)
+          .single();
+        if (error) throw error;
+        entries.set(data.id, data);
+        form.reset();
+        render();
+      } catch (error) {
+        console.error(error);
+        notice.textContent = '저장하지 못했어요. 잠시 후 다시 눌러 주세요.';
+      } finally {
+        setSaving(false);
+      }
     });
+
+    if (window.supabase) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadEntries();
+    } else {
+      // 라이브러리를 내려받지 못한 경우
+      loadState = 'failed';
+      submitButton.disabled = true;
+      render();
+    }
   </script>
 </body>
 </html>
