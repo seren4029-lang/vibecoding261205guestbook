@@ -26,6 +26,10 @@ HTML·CSS·JS를 모두 담은 `index.html` 하나가 CDN의 `supabase-js`로 Su
 - Supabase 프로젝트: `Day4 project` (ref `ejdobpvwgqkbgtvnwdgc`). 테이블과 권한 설정은 Supabase 커넥터(MCP)로 한다.
 - 테이블 `public.guestbook`: `id`, `name`, `message`, `created_at`. 마이그레이션 `create_guestbook`으로 만들었고 SQL 파일은 저장소에 없으니, 스키마와 권한은 커넥터로 조회한다.
 
+## 디자인
+
+뱅크샐러드 design.md(저장소 밖 `../../banksalad.md`)의 시각 처리를 따른다: 흰 바탕, 쿨 그레이 글자, 초록 하나, 그림자 없는 평평한 면, Pretendard(jsDelivr CDN), 좁은 단일 열. 쓰는 값은 `index.html`의 `:root` 변수에 모은다. 로고·브랜드 이름·문구는 가져오지 않는다.
+
 ## 지켜야 할 규칙
 
 - 공개 사용자는 읽기와 쓰기만 가능하다. RLS를 켜고, 기존 권한을 회수한 뒤 SELECT와 INSERT(`name`, `message` 열만)만 GRANT와 정책으로 허가한다. UPDATE와 DELETE는 열지 않는다.

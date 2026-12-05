@@ -4,28 +4,180 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>우리 반 방명록</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
-    /* 디자인은 3단계에서 채운다 */
+    /* 색·글자·반경은 뱅크샐러드 design.md를 참고: 흰 바탕, 쿨 그레이 글자, 초록 하나, 그림자 없는 평평한 면 */
+    :root {
+      color-scheme: light;
+      --green-normal: #06a96c;
+      --green-strong: #04764c;
+      --text-strong: #191b1f;
+      --text-normal: #272a30;
+      --text-neutral: #606874;
+      --text-placeholder: #8a919f;
+      --background-white: #ffffff;
+      --background-layer2: #f8f9fb;
+      --background-layer3: #f2f3f6;
+      --line-normal: #f0f2f5;
+      --line-strong: #e5e8ed;
+      --red-bg: #fdf3f4;
+      --red-strong: #b22e3b;
+      --mustard-bg: #faf3e8;
+      --radius-small: 12px;
+      --radius-medium: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background-white);
+      color: var(--text-normal);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 26px;
+      letter-spacing: -0.005em;
+      font-feature-settings: "tnum", "ss01", "ss07";
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    /* 휴대폰은 전체 폭, PC에서는 좁은 한 열을 가운데에 둔다 */
+    main { max-width: 480px; margin: 0 auto; padding: 32px 20px 48px; }
+
+    h1, h2, p { margin: 0; }
+    h1 { color: var(--text-strong); font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: 0; }
+    h2 { color: var(--text-strong); font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: 0; }
+    .subtitle { margin-top: 8px; color: var(--text-neutral); font-size: 14px; line-height: 20px; }
+
+    form {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--background-layer2);
+      border-radius: var(--radius-medium);
+    }
+    form p { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 700; }
+
+    input, textarea, button { font-family: inherit; letter-spacing: inherit; }
+    input, textarea {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-small);
+      background: var(--background-white);
+      color: var(--text-normal);
+      font-size: 16px; /* 16px 미만이면 iPhone이 화면을 확대한다 */
+      line-height: 24px;
+    }
+    input { height: 50px; }
+    textarea { min-height: 100px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: var(--text-placeholder); }
+    input:focus, textarea:focus { outline: none; border-color: var(--green-strong); box-shadow: 0 0 0 1px var(--green-strong); }
+    input:read-only, textarea:read-only { background: var(--background-layer3); color: var(--text-neutral); }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 56px;
+      padding: 16px 20px;
+      border: 0;
+      border-radius: var(--radius-medium);
+      background: var(--green-normal);
+      color: #ffffff;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* 눌림과 호버는 색을 바꾸지 않고 옅은 검정을 덮는다 */
+    button::after { content: ""; position: absolute; inset: 0; background: #000000; opacity: 0; transition: opacity .1s; }
+    button:active:not(:disabled)::after { opacity: .04; }
+    @media (hover: hover) and (pointer: fine) { button:hover:not(:disabled)::after { opacity: .04; } }
+    button:focus-visible { outline: 2px solid var(--green-strong); outline-offset: 2px; }
+    button:disabled { opacity: .4; cursor: default; }
+
+    .tip {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--mustard-bg);
+      border-radius: var(--radius-small);
+      color: var(--text-neutral);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    #notice {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--red-bg);
+      border-radius: var(--radius-small);
+      color: var(--red-strong);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 700;
+    }
+    #notice:empty { margin: 0; padding: 0; }
+
+    section { margin-top: 32px; }
+
+    #list-status {
+      margin-top: 12px;
+      padding: 32px 20px;
+      background: var(--background-layer2);
+      border-radius: var(--radius-medium);
+      color: var(--text-neutral);
+      font-size: 14px;
+      line-height: 20px;
+      text-align: center;
+    }
+    #list-status[data-state="failed"] { background: var(--red-bg); color: var(--red-strong); font-weight: 700; }
+    #list-status:empty { display: none; }
+
+    #entry-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+    #entry-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 12px;
+      row-gap: 8px;
+      padding: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-medium);
+      background: var(--background-white);
+    }
+    #entry-list strong { font-size: 16px; line-height: 24px; font-weight: 700; }
+    #entry-list time { grid-column: 2; grid-row: 1; color: var(--text-neutral); font-size: 12px; line-height: 24px; white-space: nowrap; }
+    #entry-list p { grid-column: 1 / -1; font-size: 15px; line-height: 23px; white-space: pre-wrap; /* 한마디의 줄바꿈 유지 */ }
   </style>
 </head>
 <body>
   <main>
-    <h1>우리 반 방명록</h1>
+    <header>
+      <h1>우리 반 방명록</h1>
+      <p class="subtitle">오늘 수업 소감을 한마디 남겨 주세요.</p>
+    </header>
 
     <form id="guestbook-form">
       <p>
-        <label for="name">이름</label><br>
-        <input id="name" type="text" maxlength="20" autocomplete="nickname">
+        <label for="name">이름</label>
+        <input id="name" type="text" maxlength="20" autocomplete="nickname" placeholder="이름 (20자까지)">
       </p>
       <p>
-        <label for="message">한마디</label><br>
-        <textarea id="message" rows="3" maxlength="200"></textarea>
+        <label for="message">한마디</label>
+        <textarea id="message" rows="3" maxlength="200" placeholder="수업은 어땠나요? (200자까지)"></textarea>
       </p>
       <button id="submit" type="submit">남기기</button>
     </form>
 
     <!-- 입력 안내와 오류 문구 자리 -->
     <p id="notice" role="status"></p>
+
+    <p class="tip">누구나 볼 수 있는 방명록이에요. 연락처 같은 개인정보는 쓰지 마세요.</p>
 
     <section aria-labelledby="list-title">
       <h2 id="list-title">남긴 글</h2>
@@ -80,6 +232,7 @@
       const newestFirst = [...entries.values()].sort((a, b) => b.id - a.id);
       entryList.replaceChildren(...newestFirst.map(createEntryElement));
 
+      listStatus.dataset.state = loadState;
       if (loadState === 'loading') {
         listStatus.textContent = '불러오는 중이에요…';
       } else if (loadState === 'failed') {
